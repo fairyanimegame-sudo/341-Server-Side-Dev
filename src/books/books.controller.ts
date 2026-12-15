@@ -1,73 +1,105 @@
-import { BadRequestException, Body, Controller, Delete, HttpCode, Param, Get, Post, Query, ParseIntPipe, Patch } from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+
 import { BooksService } from './books.service.js';
-import {CreateBookDto} from '../dto/create-book.dto.js';
-import {UpdateBookDto} from '../dto/update-book.dto.js';
 
-const MAX_LIMIT = 50;
+import {
+  CreateBookSchema,
+  UpdateBookSchema,
+  QueryBooksSchema,
+  SearchBooksSchema,
+} from './schemas/book.schema.js';
 
-@Controller({path: 'books', version: '1'})
+import type {
+  CreateBookDto,
+  UpdateBookDto,
+  QueryBooksDto,
+  SearchBooksDto,
+} from './schemas/book.schema.js';
+
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+
+@Controller({
+  path: 'books',
+  version: '1',
+})
 export class BooksController {
-  constructor(private readonly booksService: BooksService) { }
+  constructor(
+    private readonly booksService: BooksService,
+  ) { }
 
+  // GET /v1/books?page=1&limit=10&category=programming
   @Get()
   findAll(
-
-    @Query('category') category?: string,
-
-    @Query('page') page = '1',
-
-    @Query('limit') limit = '10',
-
+    @Query(new ZodValidationPipe(QueryBooksSchema))
+    query: QueryBooksDto,
   ) {
-
-    const pageNumber = Number(page);
-
-    const limitNumber = Number(limit);
-
-    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-
-      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-
-    }
-
-    if (!Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > MAX_LIMIT) {
-
-      throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-
-    }
-
-    return this.booksService.findAll(category, pageNumber, limitNumber);
-
+    return this.booksService.findAll(
+      query.category,
+      query.page,
+      query.limit,
+    );
   }
 
+  // GET /v1/books/search?q=javascript
   @Get('search')
-  search(@Query('q') q?: string) {
-    if(!q || q.trim() === '') {
-      throw new BadRequestException('q ต้องไม่เป็นค่าว่าง');
-    }
-    return { data: this.booksService.search(q) };
+  search(
+    @Query(new ZodValidationPipe(SearchBooksSchema))
+    query: SearchBooksDto,
+  ) {
+    return {
+      data: this.booksService.search(query.q),
+    };
   }
 
+  // GET /v1/books/:id
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(
+    @Param('id', ParseIntPipe)
+    id: number,
+  ) {
     return this.booksService.findOne(id);
   }
 
+  // POST /v1/books
   @Post()
-  create(@Body() dto: CreateBookDto) {
+  create(
+    @Body(new ZodValidationPipe(CreateBookSchema))
+    dto: CreateBookDto,
+  ) {
     return this.booksService.create(dto);
   }
 
+  // PATCH /v1/books/:id
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBookDto) {
+  update(
+    @Param('id', ParseIntPipe)
+    id: number,
+
+    @Body(new ZodValidationPipe(UpdateBookSchema))
+    dto: UpdateBookDto,
+  ) {
     return this.booksService.update(id, dto);
   }
 
+  // DELETE /v1/books/:id
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-
+  remove(
+    @Param('id', ParseIntPipe)
+    id: number,
+  ): void {
     this.booksService.remove(id);
-
   }
 }

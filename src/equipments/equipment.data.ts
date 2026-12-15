@@ -49,7 +49,7 @@ export const equipments: Equipment[] = [
     name: 'Dell XPS 15',
     type: 'laptop',
     status: 'repair',
-    pricePerDay: 600,
+    pricePerDay: 0,
     year: 2564,
   },
   {
@@ -81,7 +81,7 @@ export const equipments: Equipment[] = [
     name: 'BenQ Projector',
     type: 'projector',
     status: 'repair',
-    pricePerDay: 300,
+    pricePerDay: 0,
     year: 2560,
   },
   {
