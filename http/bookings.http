@@ -1,0 +1,198 @@
+@host = http://localhost:3000/v1
+
+# รันจากบนลงล่าง บนเซิร์ฟเวอร์ที่เพิ่งเริ่มใหม่ (ข้อมูลเก็บในหน่วยความจำ)
+
+### 1. [200] รายการทั้งหมด total = 10
+GET {{host}}/bookings
+
+### 2. [200] หน้า 2 หน้าละ 3 ได้ id 4,5,6
+GET {{host}}/bookings?page=2&limit=3
+
+### 3. [200] กรอง room ได้ id 1,5,9
+GET {{host}}/bookings?room=R301
+
+### 4. [200] กรอง date ได้ id 1,2
+GET {{host}}/bookings?date=2026-12-01
+
+### 5. [200] กรองสองเงื่อนไข ได้ id 1
+GET {{host}}/bookings?room=R301&date=2026-12-01
+
+### 6. [400] room ไม่อยู่ในรายการ
+GET {{host}}/bookings?room=R999
+
+### 7. [400] date ผิดรูปแบบ
+GET {{host}}/bookings?date=01-12-2026
+
+### 8. [400] date ไม่มีจริง
+GET {{host}}/bookings?date=2026-02-31
+
+### 9. [200] ค้นหาไม่สนตัวพิมพ์ ได้ id 1,2
+GET {{host}}/bookings/search?q=SOM
+
+### 10. [200] อ่านรายตัว
+GET {{host}}/bookings/3
+
+### 11. [400] page = 0
+GET {{host}}/bookings?page=0
+
+### 12. [400] limit เกิน 50
+GET {{host}}/bookings?limit=100
+
+### 13. [400] limit ไม่ใช่ตัวเลข
+GET {{host}}/bookings?limit=abc
+
+### 14. [400] page เป็นทศนิยม
+GET {{host}}/bookings?page=1.5
+
+### 15. [400] ค้นหาโดยไม่ส่ง q
+GET {{host}}/bookings/search
+
+### 16. [400] q มีแต่ช่องว่าง
+GET {{host}}/bookings/search?q=%20%20
+
+### 17. [400] id ไม่ใช่ตัวเลข
+GET {{host}}/bookings/abc
+
+### 18. [404] ไม่พบรายการ
+GET {{host}}/bookings/99
+
+### 19. [201] สร้างสำเร็จ ได้ id 11
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 9, "hours": 2}
+
+### 20. [201] แอบส่ง id=1 ถูกตัดทิ้ง ได้ id 12
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"id": 1, "room": "R301", "bookedBy": "Malee", "date": "2026-12-21", "startHour": 9, "hours": 2}
+
+### 21. [201] จบ 20:00 พอดี
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 18, "hours": 2}
+
+### 22. [400] จบหลัง 20:00
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 18, "hours": 3}
+
+### 23. [400] ไม่ส่งข้อมูลเลย
+POST {{host}}/bookings
+Content-Type: application/json
+
+{}
+
+### 24. [400] room ผิด
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R999", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 9, "hours": 2}
+
+### 25. [400] bookedBy ว่าง
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "  ", "date": "2026-12-20", "startHour": 9, "hours": 2}
+
+### 26. [400] bookedBy ยาวเกิน 80
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "date": "2026-12-20", "startHour": 9, "hours": 2}
+
+### 27. [400] date ไม่มีจริง
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-02-31", "startHour": 9, "hours": 2}
+
+### 28. [400] startHour ต่ำกว่า 8
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 7, "hours": 2}
+
+### 29. [400] startHour เกิน 18
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 19, "hours": 1}
+
+### 30. [400] hours = 0
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 9, "hours": 0}
+
+### 31. [400] hours เกิน 4
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": 9, "hours": 5}
+
+### 32. [400] startHour เป็นข้อความ
+POST {{host}}/bookings
+Content-Type: application/json
+
+{"room": "R301", "bookedBy": "Malee", "date": "2026-12-20", "startHour": "9", "hours": 2}
+
+### 33. [200] แก้ชื่อผู้จอง
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{"bookedBy": "Somchai J."}
+
+### 34. [400] id 10 เริ่ม 18 แก้ hours เป็น 3 จะเกิน 20:00
+PATCH {{host}}/bookings/10
+Content-Type: application/json
+
+{"hours": 3}
+
+### 35. [200] ยืนยันว่า id 10 ยังเป็น 1 ชั่วโมง
+GET {{host}}/bookings/10
+
+### 36. [400] date ไม่มีจริง
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{"date": "2026-13-01"}
+
+### 37. [400] PATCH body ว่าง
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### 38. [400] PATCH แอบส่ง id
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{"id": 99}
+
+### 39. [404] PATCH รายการที่ไม่มี
+PATCH {{host}}/bookings/99
+Content-Type: application/json
+
+{"hours": 1}
+
+### 40. [400] PATCH id ไม่ใช่ตัวเลข
+PATCH {{host}}/bookings/abc
+Content-Type: application/json
+
+{"hours": 1}
+
+### 41. [204] ลบรายการที่เพิ่งสร้าง
+DELETE {{host}}/bookings/11
+
+### 42. [404] อ่านรายการที่ลบแล้ว
+GET {{host}}/bookings/11
+
+### 43. [404] ลบซ้ำ
+DELETE {{host}}/bookings/11
+
+### 44. [400] DELETE id ไม่ใช่ตัวเลข
+DELETE {{host}}/bookings/abc

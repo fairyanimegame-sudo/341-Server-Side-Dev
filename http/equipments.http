@@ -1,0 +1,195 @@
+@host = http://localhost:3000/v1
+
+# รันจากบนลงล่าง บนเซิร์ฟเวอร์ที่เพิ่งเริ่มใหม่ (ข้อมูลเก็บในหน่วยความจำ)
+
+### 1. [200] รายการทั้งหมด total = 10
+GET {{host}}/equipments
+
+### 2. [200] หน้า 2 หน้าละ 3 ได้ id 4,5,6
+GET {{host}}/equipments?page=2&limit=3
+
+### 3. [200] กรอง type ได้ id 1,2,9
+GET {{host}}/equipments?type=camera
+
+### 4. [200] กรอง status ได้ id 4,8
+GET {{host}}/equipments?status=repair
+
+### 5. [200] กรองสองเงื่อนไข ได้ id 1,9
+GET {{host}}/equipments?type=camera&status=available
+
+### 6. [400] type ไม่อยู่ในรายการ
+GET {{host}}/equipments?type=phone
+
+### 7. [400] status ไม่อยู่ในรายการ
+GET {{host}}/equipments?status=lost
+
+### 8. [200] ค้นหาไม่สนตัวพิมพ์ ได้ id 7,8
+GET {{host}}/equipments/search?q=PROJECTOR
+
+### 9. [200] อ่านรายตัว
+GET {{host}}/equipments/3
+
+### 10. [400] page = 0
+GET {{host}}/equipments?page=0
+
+### 11. [400] limit เกิน 50
+GET {{host}}/equipments?limit=100
+
+### 12. [400] limit ไม่ใช่ตัวเลข
+GET {{host}}/equipments?limit=abc
+
+### 13. [400] page เป็นทศนิยม
+GET {{host}}/equipments?page=1.5
+
+### 14. [400] ค้นหาโดยไม่ส่ง q
+GET {{host}}/equipments/search
+
+### 15. [400] q มีแต่ช่องว่าง
+GET {{host}}/equipments/search?q=%20%20
+
+### 16. [400] id ไม่ใช่ตัวเลข
+GET {{host}}/equipments/abc
+
+### 17. [404] ไม่พบรายการ
+GET {{host}}/equipments/99
+
+### 18. [201] สร้างสำเร็จ ได้ id 11
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2567}
+
+### 19. [201] แอบส่ง id=1 ถูกตัดทิ้ง ได้ id 12
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"id": 1, "name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2567}
+
+### 20. [201] ซ่อมอยู่ ราคา 0
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "repair", "pricePerDay": 0, "year": 2567}
+
+### 21. [400] ซ่อมอยู่แต่มีราคา
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "repair", "pricePerDay": 300, "year": 2567}
+
+### 22. [400] ไม่ส่งข้อมูลเลย
+POST {{host}}/equipments
+Content-Type: application/json
+
+{}
+
+### 23. [400] name ว่าง
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "   ", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2567}
+
+### 24. [400] name ยาวเกิน 120
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2567}
+
+### 25. [400] type ผิด
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "phone", "status": "available", "pricePerDay": 300, "year": 2567}
+
+### 26. [400] pricePerDay ติดลบ
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": -1, "year": 2567}
+
+### 27. [400] pricePerDay เกิน 5000
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": 5001, "year": 2567}
+
+### 28. [400] pricePerDay เป็นข้อความ
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": "300", "year": 2567}
+
+### 29. [400] year ต่ำกว่า 2550
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2549}
+
+### 30. [400] year เกิน 2569
+POST {{host}}/equipments
+Content-Type: application/json
+
+{"name": "GoPro Hero 12", "type": "camera", "status": "available", "pricePerDay": 300, "year": 2570}
+
+### 31. [200] แก้ราคา
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{"pricePerDay": 520}
+
+### 32. [400] เปลี่ยนเป็น repair โดยราคาเดิมยังอยู่
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{"status": "repair"}
+
+### 33. [200] ยืนยันว่า id 3 ยังเป็น available
+GET {{host}}/equipments/3
+
+### 34. [200] เปลี่ยนเป็น repair พร้อมราคา 0
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{"status": "repair", "pricePerDay": 0}
+
+### 35. [400] ตั้งราคาให้ของที่ซ่อมอยู่
+PATCH {{host}}/equipments/4
+Content-Type: application/json
+
+{"pricePerDay": 100}
+
+### 36. [400] PATCH body ว่าง
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 37. [400] PATCH แอบส่ง id
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{"id": 99}
+
+### 38. [404] PATCH รายการที่ไม่มี
+PATCH {{host}}/equipments/99
+Content-Type: application/json
+
+{"pricePerDay": 1}
+
+### 39. [400] PATCH id ไม่ใช่ตัวเลข
+PATCH {{host}}/equipments/abc
+Content-Type: application/json
+
+{"pricePerDay": 1}
+
+### 40. [204] ลบรายการที่เพิ่งสร้าง
+DELETE {{host}}/equipments/11
+
+### 41. [404] อ่านรายการที่ลบแล้ว
+GET {{host}}/equipments/11
+
+### 42. [404] ลบซ้ำ
+DELETE {{host}}/equipments/11
+
+### 43. [400] DELETE id ไม่ใช่ตัวเลข
+DELETE {{host}}/equipments/abc

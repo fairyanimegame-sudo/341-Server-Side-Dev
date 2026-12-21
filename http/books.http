@@ -1,0 +1,147 @@
+@host = http://localhost:3000/v1
+
+# รันจากบนลงล่าง บนเซิร์ฟเวอร์ที่เพิ่งเริ่มใหม่ (ข้อมูลเก็บในหน่วยความจำ)
+
+### 1. [200] รายการทั้งหมด total = 10
+GET {{host}}/books
+
+### 2. [200] หน้า 1 หน้าละ 3 totalPages = 4
+GET {{host}}/books?page=1&limit=3
+
+### 3. [200] กรอง category ได้ id 3,6,8
+GET {{host}}/books?category=programming
+
+### 4. [400] category ผิด
+GET {{host}}/books?category=unknown
+
+### 5. [200] ค้นหา ได้ id 4,10
+GET {{host}}/books/search?q=ฐานข้อมูล
+
+### 6. [200] อ่านรายตัว
+GET {{host}}/books/3
+
+### 7. [400] page = 0
+GET {{host}}/books?page=0
+
+### 8. [400] limit เกิน 50
+GET {{host}}/books?limit=100
+
+### 9. [400] limit ไม่ใช่ตัวเลข
+GET {{host}}/books?limit=abc
+
+### 10. [400] page เป็นทศนิยม
+GET {{host}}/books?page=1.5
+
+### 11. [400] ค้นหาโดยไม่ส่ง q
+GET {{host}}/books/search
+
+### 12. [400] q มีแต่ช่องว่าง
+GET {{host}}/books/search?q=%20%20
+
+### 13. [400] id ไม่ใช่ตัวเลข
+GET {{host}}/books/abc
+
+### 14. [404] ไม่พบรายการ
+GET {{host}}/books/99
+
+### 15. [201] สร้างสำเร็จ ได้ id 11
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "วิศวกรรมซอฟต์แวร์", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 440, "year": 2567}
+
+### 16. [201] แอบส่ง id=1 ถูกตัดทิ้ง ได้ id 12
+POST {{host}}/books
+Content-Type: application/json
+
+{"id": 1, "title": "วิศวกรรมซอฟต์แวร์", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 440, "year": 2567}
+
+### 17. [400] ไม่ส่ง title และ price ติดลบ
+POST {{host}}/books
+Content-Type: application/json
+
+{"author": "a", "category": "ai", "price": -1, "year": 2567}
+
+### 18. [400] title ว่าง
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": " ", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 440, "year": 2567}
+
+### 19. [400] title ยาวเกิน 150
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 440, "year": 2567}
+
+### 20. [400] author ว่าง
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "วิศวกรรมซอฟต์แวร์", "author": "", "category": "programming", "price": 440, "year": 2567}
+
+### 21. [400] price เป็นข้อความ
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "วิศวกรรมซอฟต์แวร์", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": "แพงมาก", "year": 2567}
+
+### 22. [400] price เกิน 10000
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "วิศวกรรมซอฟต์แวร์", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 10001, "year": 2567}
+
+### 23. [400] year ต่ำกว่า 2500
+POST {{host}}/books
+Content-Type: application/json
+
+{"title": "วิศวกรรมซอฟต์แวร์", "author": "สิรินทร์ ใจงาม", "category": "programming", "price": 440, "year": -99}
+
+### 24. [200] แก้ราคา
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{"price": 350}
+
+### 25. [400] PATCH price ติดลบ
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{"price": -5}
+
+### 26. [400] PATCH body ว่าง
+PATCH {{host}}/books/1
+Content-Type: application/json
+
+{}
+
+### 27. [400] PATCH แอบส่ง id
+PATCH {{host}}/books/1
+Content-Type: application/json
+
+{"id": 99}
+
+### 28. [404] PATCH รายการที่ไม่มี
+PATCH {{host}}/books/99
+Content-Type: application/json
+
+{"price": 1}
+
+### 29. [400] PATCH id ไม่ใช่ตัวเลข
+PATCH {{host}}/books/abc
+Content-Type: application/json
+
+{"price": 1}
+
+### 30. [204] ลบรายการที่เพิ่งสร้าง
+DELETE {{host}}/books/11
+
+### 31. [404] อ่านรายการที่ลบแล้ว
+GET {{host}}/books/11
+
+### 32. [404] ลบซ้ำ
+DELETE {{host}}/books/11
+
+### 33. [400] DELETE id ไม่ใช่ตัวเลข
+DELETE {{host}}/books/abc

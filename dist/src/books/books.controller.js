@@ -10,34 +10,32 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
-import { BooksService } from './books.service.js';
-import { CreateBookSchema, UpdateBookSchema, QueryBooksSchema, SearchBooksSchema, } from './schemas/book.schema.js';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import { BooksService } from './books.service.js';
+import { BookIdSchema, CreateBookSchema, QueryBooksSchema, SearchBooksSchema, UpdateBookSchema, } from './schemas/book.schema.js';
 let BooksController = class BooksController {
     booksService;
     constructor(booksService) {
         this.booksService = booksService;
     }
     findAll(query) {
-        return this.booksService.findAll(query.category, query.page, query.limit);
+        return this.booksService.findAll(query);
     }
-    search(query) {
-        return {
-            data: this.booksService.search(query.q),
-        };
+    async search({ q }) {
+        return { data: await this.booksService.search(q) };
     }
-    findOne(id) {
+    findOne({ id }) {
         return this.booksService.findOne(id);
     }
     create(dto) {
         return this.booksService.create(dto);
     }
-    update(id, dto) {
+    update({ id }, dto) {
         return this.booksService.update(id, dto);
     }
-    remove(id) {
-        this.booksService.remove(id);
+    async remove({ id }) {
+        await this.booksService.remove(id);
     }
 };
 __decorate([
@@ -52,13 +50,13 @@ __decorate([
     __param(0, Query(new ZodValidationPipe(SearchBooksSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], BooksController.prototype, "search", null);
 __decorate([
     Get(':id'),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(BookIdSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "findOne", null);
 __decorate([
@@ -70,25 +68,22 @@ __decorate([
 ], BooksController.prototype, "create", null);
 __decorate([
     Patch(':id'),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(BookIdSchema))),
     __param(1, Body(new ZodValidationPipe(UpdateBookSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "update", null);
 __decorate([
     Delete(':id'),
     HttpCode(204),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(BookIdSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
 ], BooksController.prototype, "remove", null);
 BooksController = __decorate([
-    Controller({
-        path: 'books',
-        version: '1',
-    }),
+    Controller({ path: 'books', version: '1' }),
     __metadata("design:paramtypes", [BooksService])
 ], BooksController);
 export { BooksController };

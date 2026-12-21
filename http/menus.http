@@ -1,0 +1,183 @@
+@host = http://localhost:3000/v1
+
+# รันจากบนลงล่าง บนเซิร์ฟเวอร์ที่เพิ่งเริ่มใหม่ (ข้อมูลเก็บในหน่วยความจำ)
+
+### 1. [200] รายการทั้งหมด total = 10
+GET {{host}}/menus
+
+### 2. [200] หน้า 2 หน้าละ 3 ได้ id 4,5,6
+GET {{host}}/menus?page=2&limit=3
+
+### 3. [200] กรอง category
+GET {{host}}/menus?category=drink
+
+### 4. [200] กรอง shop ได้ id 5,6
+GET {{host}}/menus?shop=Fresh%20Drink
+
+### 5. [200] maxPrice=40 ได้ id 5,6,10
+GET {{host}}/menus?maxPrice=40
+
+### 6. [200] กรองสองเงื่อนไข ได้ id 5
+GET {{host}}/menus?shop=Fresh%20Drink&maxPrice=35
+
+### 7. [200] maxPrice=0 ได้ data ว่าง
+GET {{host}}/menus?maxPrice=0
+
+### 8. [400] maxPrice ติดลบ
+GET {{host}}/menus?maxPrice=-1
+
+### 9. [400] maxPrice ไม่ใช่ตัวเลข
+GET {{host}}/menus?maxPrice=abc
+
+### 10. [400] category ผิด
+GET {{host}}/menus?category=soup
+
+### 11. [200] ค้นหาชื่อร้าน
+GET {{host}}/menus/search?q=fresh
+
+### 12. [200] อ่านรายตัว
+GET {{host}}/menus/3
+
+### 13. [400] page = 0
+GET {{host}}/menus?page=0
+
+### 14. [400] limit เกิน 50
+GET {{host}}/menus?limit=100
+
+### 15. [400] limit ไม่ใช่ตัวเลข
+GET {{host}}/menus?limit=abc
+
+### 16. [400] page เป็นทศนิยม
+GET {{host}}/menus?page=1.5
+
+### 17. [400] ค้นหาโดยไม่ส่ง q
+GET {{host}}/menus/search
+
+### 18. [400] q มีแต่ช่องว่าง
+GET {{host}}/menus/search?q=%20%20
+
+### 19. [400] id ไม่ใช่ตัวเลข
+GET {{host}}/menus/abc
+
+### 20. [404] ไม่พบรายการ
+GET {{host}}/menus/99
+
+### 21. [201] สร้างสำเร็จ ได้ id 11
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": 40, "spicyLevel": 0}
+
+### 22. [201] แอบส่ง id=1 ถูกตัดทิ้ง ได้ id 12
+POST {{host}}/menus
+Content-Type: application/json
+
+{"id": 1, "name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": 40, "spicyLevel": 0}
+
+### 23. [400] เครื่องดื่มเผ็ด
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "drink", "price": 40, "spicyLevel": 3}
+
+### 24. [400] ของหวานเผ็ด
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "dessert", "price": 40, "spicyLevel": 1}
+
+### 25. [400] ไม่ส่งข้อมูลเลย
+POST {{host}}/menus
+Content-Type: application/json
+
+{}
+
+### 26. [400] name ว่าง
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": " ", "shop": "ครัวลุงสม", "category": "rice", "price": 40, "spicyLevel": 0}
+
+### 27. [400] shop ยาวเกิน 60
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "category": "rice", "price": 40, "spicyLevel": 0}
+
+### 28. [400] price ต่ำกว่า 10
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": 9, "spicyLevel": 0}
+
+### 29. [400] price เกิน 500
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": 501, "spicyLevel": 0}
+
+### 30. [400] price เป็นข้อความ
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": "แพง", "spicyLevel": 0}
+
+### 31. [400] spicyLevel เกิน 5
+POST {{host}}/menus
+Content-Type: application/json
+
+{"name": "ข้าวไข่เจียว", "shop": "ครัวลุงสม", "category": "rice", "price": 40, "spicyLevel": 6}
+
+### 32. [200] แก้ราคา
+PATCH {{host}}/menus/6
+Content-Type: application/json
+
+{"price": 45}
+
+### 33. [400] ทำเครื่องดื่มให้เผ็ด
+PATCH {{host}}/menus/6
+Content-Type: application/json
+
+{"spicyLevel": 3}
+
+### 34. [400] เปลี่ยนเมนูเผ็ดเป็น drink
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{"category": "drink"}
+
+### 35. [400] PATCH body ว่าง
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### 36. [400] PATCH แอบส่ง id
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{"id": 99}
+
+### 37. [404] PATCH รายการที่ไม่มี
+PATCH {{host}}/menus/99
+Content-Type: application/json
+
+{"price": 20}
+
+### 38. [400] PATCH id ไม่ใช่ตัวเลข
+PATCH {{host}}/menus/abc
+Content-Type: application/json
+
+{"price": 20}
+
+### 39. [204] ลบรายการที่เพิ่งสร้าง
+DELETE {{host}}/menus/11
+
+### 40. [404] อ่านรายการที่ลบแล้ว
+GET {{host}}/menus/11
+
+### 41. [404] ลบซ้ำ
+DELETE {{host}}/menus/11
+
+### 42. [400] DELETE id ไม่ใช่ตัวเลข
+DELETE {{host}}/menus/abc

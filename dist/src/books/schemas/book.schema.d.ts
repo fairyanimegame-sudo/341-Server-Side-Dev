@@ -22,6 +22,8 @@ export declare const CreateBookSchema: z.ZodObject<{
     }>;
     price: z.ZodNumber;
     year: z.ZodNumber;
+    isbn: z.ZodOptional<z.ZodString>;
+    stock: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const UpdateBookSchema: z.ZodObject<{
     title: z.ZodOptional<z.ZodString>;
@@ -37,6 +39,8 @@ export declare const UpdateBookSchema: z.ZodObject<{
     }>>;
     price: z.ZodOptional<z.ZodNumber>;
     year: z.ZodOptional<z.ZodNumber>;
+    isbn: z.ZodOptional<z.ZodOptional<z.ZodString>>;
+    stock: z.ZodOptional<z.ZodOptional<z.ZodNumber>>;
 }, z.core.$strict>;
 export declare const QueryBooksSchema: z.ZodObject<{
     category: z.ZodOptional<z.ZodEnum<{
@@ -54,6 +58,10 @@ export declare const QueryBooksSchema: z.ZodObject<{
 export declare const SearchBooksSchema: z.ZodObject<{
     q: z.ZodString;
 }, z.core.$strip>;
+export declare const BookIdSchema: z.ZodObject<{
+    id: z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>, z.ZodNumber>;
+}, z.core.$strip>;
+export type BookIdDto = z.infer<typeof BookIdSchema>;
 export type CreateBookDto = z.infer<typeof CreateBookSchema>;
 export type UpdateBookDto = z.infer<typeof UpdateBookSchema>;
 export type QueryBooksDto = z.infer<typeof QueryBooksSchema>;

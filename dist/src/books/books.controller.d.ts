@@ -1,22 +1,72 @@
 import { BooksService } from './books.service.js';
-import type { CreateBookDto, UpdateBookDto, QueryBooksDto, SearchBooksDto } from './schemas/book.schema.js';
+import { type BookIdDto, type CreateBookDto, type QueryBooksDto, type SearchBooksDto, type UpdateBookDto } from './schemas/book.schema.js';
 export declare class BooksController {
     private readonly booksService;
     constructor(booksService: BooksService);
-    findAll(query: QueryBooksDto): {
-        data: import("./books.data.js").Book[];
+    findAll(query: QueryBooksDto): Promise<{
+        data: {
+            price: number;
+            category: string;
+            title: string;
+            author: string;
+            year: number;
+            isbn: string | null;
+            stock: number;
+            id: number;
+            createdAt: Date;
+        }[];
         meta: {
             page: number;
             limit: number;
             total: number;
             totalPages: number;
         };
-    };
-    search(query: SearchBooksDto): {
-        data: import("./books.data.js").Book[];
-    };
-    findOne(id: number): import("./books.data.js").Book;
-    create(dto: CreateBookDto): import("./books.data.js").Book;
-    update(id: number, dto: UpdateBookDto): import("./books.data.js").Book;
-    remove(id: number): void;
+    }>;
+    search({ q }: SearchBooksDto): Promise<{
+        data: {
+            price: number;
+            category: string;
+            title: string;
+            author: string;
+            year: number;
+            isbn: string | null;
+            stock: number;
+            id: number;
+            createdAt: Date;
+        }[];
+    }>;
+    findOne({ id }: BookIdDto): Promise<{
+        price: number;
+        category: string;
+        title: string;
+        author: string;
+        year: number;
+        isbn: string | null;
+        stock: number;
+        id: number;
+        createdAt: Date;
+    }>;
+    create(dto: CreateBookDto): Promise<{
+        price: number;
+        category: string;
+        title: string;
+        author: string;
+        year: number;
+        isbn: string | null;
+        stock: number;
+        id: number;
+        createdAt: Date;
+    }>;
+    update({ id }: BookIdDto, dto: UpdateBookDto): Promise<{
+        price: number;
+        category: string;
+        title: string;
+        author: string;
+        year: number;
+        isbn: string | null;
+        stock: number;
+        id: number;
+        createdAt: Date;
+    }>;
+    remove({ id }: BookIdDto): Promise<void>;
 }

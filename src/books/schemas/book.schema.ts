@@ -2,40 +2,31 @@ import { z } from 'zod';
 
 export const BookCategorySchema = z.enum([
     'hardware',
-  'system',
-  'programming',
-  'database',
-  'network',
-  'security',
-  'ai',
+    'system',
+    'programming',
+    'database',
+    'network',
+    'security',
+    'ai',
 ]);
 
 export const CreateBookSchema = z.object({
-    title: z
-    .string()
-    .trim()
-    .min(1, { message: 'title ต้องไม่เป็นค่าว่าง' })
-    .max(150),
+  title: z.string().trim().min(1, 'ต้องระบุชื่อหนังสือ').max(150),
+  author: z.string().trim().min(1, 'ต้องระบุชื่อผู้แต่ง').max(100),
+  category: BookCategorySchema,
+  price: z.number().int('ราคาต้องเป็นจำนวนเต็ม')
+    .min(0, 'ราคาต้องไม่ติดลบ').max(10000),
+  year: z.number().int().min(2500).max(2600),
 
-    author: z
-    .string()
-    .trim()
-    .min(1, { message: 'author ต้องไม่เป็นค่าว่าง' })
-    .max(100),
-
-    category: BookCategorySchema,
-
-    price: z
-    .number()
-    .int('price ต้องเป็นจำนวนเต็ม')
-    .min(0, { message: 'price ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป' })
-    .max(10000),
-
-    year: z
-     .number()
-    .int()
-    .min(2500)
-    .max(2600),
+  isbn: z.string().trim()
+    .min(1, 'isbn ต้องไม่เป็นข้อความว่าง')
+    .max(17, 'isbn ต้องยาวไม่เกิน 17 อักขระ')
+    .optional(),
+  stock: z.number()
+    .int('stock ต้องเป็นจำนวนเต็ม')
+    .min(0, 'stock ต้องไม่ติดลบ')
+    .max(2_147_483_647, 'stock เกินค่าสูงสุดของชนิด INT')
+    .optional(),
 });
 
 export const UpdateBookSchema = CreateBookSchema
@@ -72,6 +63,18 @@ export const SearchBooksSchema = z.object({
         .min(1, { message: 'q ต้องมีความยาวอย่างน้อย 2 ตัวอักษร' })
 })
 
+export const BookIdSchema = z.object({
+  id: z.string()
+    .regex(/^-?\d+$/, 'id ต้องเป็นจำนวนเต็ม')
+    .transform(Number)
+    .pipe(
+      z.number().int()
+        .min(-2_147_483_648, 'id อยู่นอกช่วงของชนิด INT')
+        .max(2_147_483_647, 'id อยู่นอกช่วงของชนิด INT'),
+    ),
+});
+
+export type BookIdDto = z.infer<typeof BookIdSchema>;
 export type CreateBookDto = z.infer<typeof CreateBookSchema>;
 export type UpdateBookDto = z.infer<typeof UpdateBookSchema>;
 export type QueryBooksDto = z.infer<typeof QueryBooksSchema>;
