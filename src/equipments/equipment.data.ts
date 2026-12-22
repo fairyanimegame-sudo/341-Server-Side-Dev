@@ -1,103 +1,92 @@
 
-export type EquipmentType =
-  | 'camera'
-  | 'laptop'
-  | 'sensor'
-  | 'projector';
-
-export type EquipmentStatus =
-  | 'available'
-  | 'borrowed'
-  | 'repair';
-
 export interface Equipment {
   id: number;
   name: string;
-  type: EquipmentType;
-  status: EquipmentStatus;
+  assetCode: string;
+  category: string;
   pricePerDay: number;
-  year: number;
+  stock: number;
 }
 
 export const equipments: Equipment[] = [
   {
     id: 1,
     name: 'Canon EOS R6',
-    type: 'camera',
-    status: 'available',
+    assetCode: 'CAM001',
+    category: 'camera',
     pricePerDay: 500,
-    year: 2565,
+    stock: 5,
   },
   {
     id: 2,
     name: 'Sony A7 III',
-    type: 'camera',
-    status: 'borrowed',
+    assetCode: 'CAM002',
+    category: 'camera',
     pricePerDay: 450,
-    year: 2563,
+    stock: 0,
   },
   {
     id: 3,
     name: 'MacBook Pro M2',
-    type: 'laptop',
-    status: 'available',
+    assetCode: 'LAP001',
+    category: 'laptop',
     pricePerDay: 800,
-    year: 2566,
+    stock: 3,
   },
   {
     id: 4,
     name: 'Dell XPS 15',
-    type: 'laptop',
-    status: 'repair',
+    assetCode: 'LAP002',
+    category: 'laptop',
     pricePerDay: 0,
-    year: 2564,
+    stock: 0,
   },
   {
     id: 5,
     name: 'Arduino Sensor Kit',
-    type: 'sensor',
-    status: 'available',
+    assetCode: 'SNS001',
+    category: 'sensor',
     pricePerDay: 150,
-    year: 2562,
+    stock: 10,
   },
   {
     id: 6,
     name: 'Temperature Sensor',
-    type: 'sensor',
-    status: 'borrowed',
+    assetCode: 'SNS002',
+    category: 'sensor',
     pricePerDay: 100,
-    year: 2561,
+    stock: 0,
   },
   {
     id: 7,
     name: 'Epson Projector',
-    type: 'projector',
-    status: 'available',
+    assetCode: 'PROJ001',
+    category: 'projector',
     pricePerDay: 350,
-    year: 2565,
+    stock: 4,
   },
   {
     id: 8,
     name: 'BenQ Projector',
-    type: 'projector',
-    status: 'repair',
+    assetCode: 'PROJ002',
+    category: 'projector',
     pricePerDay: 0,
-    year: 2560,
+    stock: 0,
   },
   {
     id: 9,
     name: 'Nikon Z6',
-    type: 'camera',
-    status: 'available',
+    assetCode: 'CAM003',
+    category: 'camera',
     pricePerDay: 550,
-    year: 2567,
+    stock: 2,
   },
   {
     id: 10,
     name: 'Lenovo ThinkPad',
-    type: 'laptop',
-    status: 'borrowed',
+    assetCode: 'LAP003',
+    category: 'laptop',
     pricePerDay: 400,
-    year: 2563,
+    stock: 0,
   },
 ];

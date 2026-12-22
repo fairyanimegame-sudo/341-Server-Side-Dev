@@ -1,11 +1,9 @@
-export type EquipmentType = 'camera' | 'laptop' | 'sensor' | 'projector';
-export type EquipmentStatus = 'available' | 'borrowed' | 'repair';
 export interface Equipment {
     id: number;
     name: string;
-    type: EquipmentType;
-    status: EquipmentStatus;
+    assetCode: string;
+    category: string;
     pricePerDay: number;
-    year: number;
+    stock: number;
 }
 export declare const equipments: Equipment[];

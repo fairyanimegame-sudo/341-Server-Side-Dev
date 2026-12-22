@@ -10,10 +10,10 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { EquipmentService } from './equipment.service.js';
-import { CreateEquipmentSchema, QueryEquipmentsSchema, SearchEquipmentsSchema, UpdateEquipmentSchema, } from './schemas/equipment.schema.js';
+import { CreateEquipmentSchema, EquipmentIdSchema, QueryEquipmentsSchema, SearchEquipmentsSchema, UpdateEquipmentSchema, } from './schemas/equipment.schema.js';
 let EquipmentController = class EquipmentController {
     equipmentService;
     constructor(equipmentService) {
@@ -22,20 +22,23 @@ let EquipmentController = class EquipmentController {
     findAll(query) {
         return this.equipmentService.findAll(query);
     }
-    search(query) {
-        return { data: this.equipmentService.search(query.q) };
+    async search({ q }) {
+        return { data: await this.equipmentService.search(q) };
     }
-    findOne(id) {
+    findOne({ id }) {
         return this.equipmentService.findOne(id);
     }
     create(dto) {
         return this.equipmentService.create(dto);
     }
-    update(id, dto) {
+    borrow({ id }) {
+        return this.equipmentService.borrow(id);
+    }
+    update({ id }, dto) {
         return this.equipmentService.update(id, dto);
     }
-    remove(id) {
-        this.equipmentService.remove(id);
+    async remove({ id }) {
+        await this.equipmentService.remove(id);
     }
 };
 __decorate([
@@ -50,13 +53,13 @@ __decorate([
     __param(0, Query(new ZodValidationPipe(SearchEquipmentsSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], EquipmentController.prototype, "search", null);
 __decorate([
     Get(':id'),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(EquipmentIdSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentController.prototype, "findOne", null);
 __decorate([
@@ -67,20 +70,28 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], EquipmentController.prototype, "create", null);
 __decorate([
+    Post(':id/borrow'),
+    HttpCode(200),
+    __param(0, Param(new ZodValidationPipe(EquipmentIdSchema))),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], EquipmentController.prototype, "borrow", null);
+__decorate([
     Patch(':id'),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(EquipmentIdSchema))),
     __param(1, Body(new ZodValidationPipe(UpdateEquipmentSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentController.prototype, "update", null);
 __decorate([
     Delete(':id'),
     HttpCode(204),
-    __param(0, Param('id', ParseIntPipe)),
+    __param(0, Param(new ZodValidationPipe(EquipmentIdSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
 ], EquipmentController.prototype, "remove", null);
 EquipmentController = __decorate([
     Controller({ path: 'equipments', version: '1' }),

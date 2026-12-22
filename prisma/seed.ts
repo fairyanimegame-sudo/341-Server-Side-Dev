@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { books } from '../src/books/books.data.js';
- 
+
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('ต้องกำหนด DATABASE_URL');
 const prisma = new PrismaClient({ adapter: new PrismaMariaDb(url) });

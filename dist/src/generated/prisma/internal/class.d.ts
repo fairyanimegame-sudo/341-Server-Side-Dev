@@ -30,7 +30,37 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     $extends: runtime.Types.Extensions.ExtendsHook<"extends", Prisma.TypeMapCb<OmitOpts>, ExtArgs, runtime.Types.Utils.Call<Prisma.TypeMapCb<OmitOpts>, {
         extArgs: ExtArgs;
     }>>;
+    get equipment(): Prisma.EquipmentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get menu(): Prisma.MenuDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get booking(): Prisma.BookingDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
     get book(): Prisma.BookDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get region(): Prisma.RegionDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get province(): Prisma.ProvinceDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get district(): Prisma.DistrictDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get restaurant(): Prisma.RestaurantDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get foodType(): Prisma.FoodTypeDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get restaurantFoodType(): Prisma.RestaurantFoodTypeDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get michelinAward(): Prisma.MichelinAwardDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
 }

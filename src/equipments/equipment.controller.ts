@@ -1,15 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query,
+} from '@nestjs/common';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { EquipmentService } from './equipment.service.js';
 import {
-  CreateEquipmentSchema,
-  QueryEquipmentsSchema,
-  SearchEquipmentsSchema,
-  UpdateEquipmentSchema,
-  type CreateEquipmentDto,
-  type QueryEquipmentsDto,
-  type SearchEquipmentsDto,
-  type UpdateEquipmentDto,
+  CreateEquipmentSchema, EquipmentIdSchema, QueryEquipmentsSchema,
+  SearchEquipmentsSchema, UpdateEquipmentSchema,
+  type CreateEquipmentDto, type EquipmentIdDto, type QueryEquipmentsDto,
+  type SearchEquipmentsDto, type UpdateEquipmentDto,
 } from './schemas/equipment.schema.js';
 
 @Controller({ path: 'equipments', version: '1' })
@@ -22,12 +20,12 @@ export class EquipmentController {
   }
 
   @Get('search') // ต้องอยู่เหนือ :id
-  search(@Query(new ZodValidationPipe(SearchEquipmentsSchema)) query: SearchEquipmentsDto) {
-    return { data: this.equipmentService.search(query.q) };
+  async search(@Query(new ZodValidationPipe(SearchEquipmentsSchema)) { q }: SearchEquipmentsDto) {
+    return { data: await this.equipmentService.search(q) };
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto) {
     return this.equipmentService.findOne(id);
   }
 
@@ -36,9 +34,15 @@ export class EquipmentController {
     return this.equipmentService.create(dto);
   }
 
+  @Post(':id/borrow')
+  @HttpCode(200)
+  borrow(@Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto) {
+    return this.equipmentService.borrow(id);
+  }
+
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto,
     @Body(new ZodValidationPipe(UpdateEquipmentSchema)) dto: UpdateEquipmentDto,
   ) {
     return this.equipmentService.update(id, dto);
@@ -46,7 +50,7 @@ export class EquipmentController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.equipmentService.remove(id);
+  async remove(@Param(new ZodValidationPipe(EquipmentIdSchema)) { id }: EquipmentIdDto): Promise<void> {
+    await this.equipmentService.remove(id);
   }
 }
